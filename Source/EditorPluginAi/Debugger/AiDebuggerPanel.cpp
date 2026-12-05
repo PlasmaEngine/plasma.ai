@@ -65,19 +65,19 @@ void plAiDebuggerPanel::AddShellPanel(plEditorUiDocumentFrame& ref_frame)
   if (ref_frame.AddContent({plAiDebuggerView::s_szPanelId, "AI Debugger"}, PL_DEFAULT_NEW(plAiDebuggerView, ref_frame.GetDocument())) == nullptr)
     return;
 
-  // under the view, in the bottom strip: scenes without AI keep their view; the AI menu pins it
+  // closed under the view: the AI menu opens it there, and the document's Panels menu lists it
   plEditorUiDockManager& panels = ref_frame.GetPanels();
   panels.SetPanelIcon(plAiDebuggerView::s_szPanelId, ":/AiPlugin/plAiPlugin.svg");
   panels.DockPanel(plAiDebuggerView::s_szPanelId, "View", plEditorUiDockSide::Bottom, 0.36f);
-  panels.UnpinPanel(plAiDebuggerView::s_szPanelId, plEditorUiDockSide::Bottom);
+  panels.ClosePanel(plAiDebuggerView::s_szPanelId);
 
-  // the Encounter panel next to it in the bottom strip
+  // the Encounter panel, closed beside it
   if (ref_frame.AddContent({plAiEncounterView::s_szPanelId, "Encounter"}, PL_DEFAULT_NEW(plAiEncounterView, ref_frame.GetDocument())) == nullptr)
     return;
 
   panels.SetPanelIcon(plAiEncounterView::s_szPanelId, ":/AiPlugin/Encounter.svg");
   panels.DockPanel(plAiEncounterView::s_szPanelId, "View", plEditorUiDockSide::Bottom, 0.36f);
-  panels.UnpinPanel(plAiEncounterView::s_szPanelId, plEditorUiDockSide::Bottom);
+  panels.ClosePanel(plAiEncounterView::s_szPanelId);
 }
 
 void plAiDebuggerPanel::ShowPanel(const plDocument* pDocument)
