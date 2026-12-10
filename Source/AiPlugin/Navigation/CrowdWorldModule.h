@@ -60,7 +60,7 @@ struct PL_AIPLUGIN_DLL plAiCrowdAgentState
 /// - PreAsync: agents submit their state (position, velocity, DESIRED velocity from steering)
 ///   via SubmitAgentState() and consume the velocity solved LAST frame via TryGetAdjustedVelocity().
 /// - PostAsync: UpdateSolve() runs the avoidance solve for all submitted agents in parallel
-///   (plTaskSystem::ParallelForIndexed - blocks until done, so no solve work ever overlaps the
+///   (Plasma::ParallelFor - blocks until done, so no solve work ever overlaps the
 ///   navmesh tile changes that happen later in PostTransform).
 class PL_AIPLUGIN_DLL plAiCrowdWorldModule final : public plWorldModule
 {
@@ -153,8 +153,7 @@ private:
   plUInt32 m_uiGridCellsUsed = 0;
   plUInt32 m_uiGridCellsDropped = 0;
   bool m_bWarnedGridOverflow = false;
-  plDeque<Scratch> m_Scratch;          // one per parallel invocation, acquired via atomic counter
-  plAtomicInteger32 m_uiScratchCounter = 0;
+  plDeque<Scratch> m_Scratch;          // one per worker slot, indexed by uiWorkerSlot
 
   dtObstacleAvoidanceParams m_AvoidanceParams[3]; // per quality tier
 };

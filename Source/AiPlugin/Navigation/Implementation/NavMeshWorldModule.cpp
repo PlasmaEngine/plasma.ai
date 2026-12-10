@@ -137,8 +137,8 @@ void plAiNavMeshWorldModule::Deinitialize()
   {
     if (slot.m_bInFlight)
     {
-      plTaskSystem::CancelGroup(slot.m_TaskID).IgnoreResult();
-      plTaskSystem::WaitForGroup(slot.m_TaskID);
+      slot.m_JobHandle.Cancel(true);
+      slot.m_bInFlight = false;
     }
 
     slot.m_pTask = nullptr;
@@ -499,7 +499,7 @@ void plAiNavMeshWorldModule::Update(const UpdateContext& ctxt)
 
   for (auto& slot : m_BuildSlots)
   {
-    if (slot.m_bInFlight && plTaskSystem::IsTaskGroupFinished(slot.m_TaskID))
+    if (slot.m_bInFlight && slot.m_JobHandle.IsFinished())
     {
       slot.m_bInFlight = false;
     }
@@ -554,7 +554,6 @@ void plAiNavMeshWorldModule::Update(const UpdateContext& ctxt)
       {
         pSlot = &m_BuildSlots.ExpandAndGetRef();
         pSlot->m_pTask = PL_DEFAULT_NEW(plNavMeshSectorGenerationTask);
-        pSlot->m_pTask->ConfigureTask("Generate Navmesh Sector", plTaskNesting::Maybe);
       }
 
       pSlot->m_pTask->m_pWorldNavMesh = pNavMesh;
@@ -572,7 +571,13 @@ void plAiNavMeshWorldModule::Update(const UpdateContext& ctxt)
       pSlot->m_pTask->m_BlockerZones.Clear();
       CollectBlockerZonesForSector(*pNavMesh, sectorID, pSlot->m_pTask->m_BlockerZones);
 
-      pSlot->m_TaskID = plTaskSystem::StartSingleTask(pSlot->m_pTask, plTaskPriority::LongRunning);
+      plNavMeshSectorGenerationTask* pTask = pSlot->m_pTask.Borrow();
+      pSlot->m_JobHandle = Plasma::JobSystem::DispatchTracked(
+        [pTask]()
+        {
+          pTask->Execute();
+        },
+        Plasma::JobLane::Background, Plasma::JobFlags::None, "Generate Navmesh Sector");
       pSlot->m_bInFlight = true;
 
       ++uiInFlight;

@@ -5,7 +5,7 @@
 #include <Core/Interfaces/PhysicsWorldModule.h>
 #include <Core/World/World.h>
 #include <Foundation/Configuration/CVar.h>
-#include <Foundation/Threading/TaskSystem.h>
+#include <Foundation/Threading/JobSystem.h>
 #include <RendererCore/Debug/DebugRendererContext.h>
 
 plCVarBool cvar_VoxelGridVisualize("AI.VoxelGrid.Visualize", false, plCVarFlags::None, "Visualize the voxel grid.");
@@ -146,7 +146,7 @@ bool plAiVoxelWorldModule::VoxelizeWorld(plUInt32 uiCollisionLayer)
   // The whole grid can be > 1M voxels; doing the physics queries serially on the main thread freezes
   // startup for many seconds. Both phases are read-only against the physics system (no simulation step
   // runs concurrently with this PostTransform update), so the Jolt narrow-phase queries are safe to run
-  // from multiple worker threads at once. We parallelize via plTaskSystem::ParallelForIndexed, which
+  // from multiple worker threads at once. We parallelize via Plasma::ParallelFor, which
   // blocks until all sub-ranges finish.
 
   // Phase 1: Raycast along all 3 axes to catch thin geometry (walls, floors, ceilings).
@@ -158,7 +158,7 @@ bool plAiVoxelWorldModule::VoxelizeWorld(plUInt32 uiCollisionLayer)
 
     // Rays along +X axis (catches walls perpendicular to X). One ray per (z, y) cell.
     const float fRayLenX = gridAABB.m_vMax.x - gridAABB.m_vMin.x + fPadding * 2.0f;
-    plTaskSystem::ParallelForIndexed(0u, uiDimZ * uiDimY, [this, pPhysics, &queryParams, gridAABB, fVoxelSize, fPadding, fRayLenX, uiDimY](plUInt32 uiFirst, plUInt32 uiEnd) {
+    Plasma::ParallelFor<plUInt32>(0u, uiDimZ * uiDimY, 0u, [this, pPhysics, &queryParams, gridAABB, fVoxelSize, fPadding, fRayLenX, uiDimY](plUInt32 uiFirst, plUInt32 uiEnd) {
       plPhysicsCastResultArray hitResults;
       for (plUInt32 i = uiFirst; i < uiEnd; ++i)
       {
@@ -181,11 +181,11 @@ bool plAiVoxelWorldModule::VoxelizeWorld(plUInt32 uiCollisionLayer)
         }
       }
     },
-      "VoxelizeRaycastX");
+      Plasma::JobLane::Worker, "VoxelizeRaycastX");
 
     // Rays along +Y axis (catches walls perpendicular to Y). One ray per (z, x) cell.
     const float fRayLenY = gridAABB.m_vMax.y - gridAABB.m_vMin.y + fPadding * 2.0f;
-    plTaskSystem::ParallelForIndexed(0u, uiDimZ * uiDimX, [this, pPhysics, &queryParams, gridAABB, fVoxelSize, fPadding, fRayLenY, uiDimX](plUInt32 uiFirst, plUInt32 uiEnd) {
+    Plasma::ParallelFor<plUInt32>(0u, uiDimZ * uiDimX, 0u, [this, pPhysics, &queryParams, gridAABB, fVoxelSize, fPadding, fRayLenY, uiDimX](plUInt32 uiFirst, plUInt32 uiEnd) {
       plPhysicsCastResultArray hitResults;
       for (plUInt32 i = uiFirst; i < uiEnd; ++i)
       {
@@ -208,11 +208,11 @@ bool plAiVoxelWorldModule::VoxelizeWorld(plUInt32 uiCollisionLayer)
         }
       }
     },
-      "VoxelizeRaycastY");
+      Plasma::JobLane::Worker, "VoxelizeRaycastY");
 
     // Rays along +Z axis (catches floors and ceilings). One ray per (y, x) cell.
     const float fRayLenZ = gridAABB.m_vMax.z - gridAABB.m_vMin.z + fPadding * 2.0f;
-    plTaskSystem::ParallelForIndexed(0u, uiDimY * uiDimX, [this, pPhysics, &queryParams, gridAABB, fVoxelSize, fPadding, fRayLenZ, uiDimX](plUInt32 uiFirst, plUInt32 uiEnd) {
+    Plasma::ParallelFor<plUInt32>(0u, uiDimY * uiDimX, 0u, [this, pPhysics, &queryParams, gridAABB, fVoxelSize, fPadding, fRayLenZ, uiDimX](plUInt32 uiFirst, plUInt32 uiEnd) {
       plPhysicsCastResultArray hitResults;
       for (plUInt32 i = uiFirst; i < uiEnd; ++i)
       {
@@ -235,7 +235,7 @@ bool plAiVoxelWorldModule::VoxelizeWorld(plUInt32 uiCollisionLayer)
         }
       }
     },
-      "VoxelizeRaycastZ");
+      Plasma::JobLane::Worker, "VoxelizeRaycastZ");
   }
 
   // Phase 2: Overlap test to fill in volumetric geometry that rays might pass through.
@@ -263,7 +263,7 @@ bool plAiVoxelWorldModule::VoxelizeWorld(plUInt32 uiCollisionLayer)
     const float fCoarseExtent = (1.5f + 0.55f) * fVoxelSize * 2.0f;
     const plVec3 vCoarseExtents(fCoarseExtent, fCoarseExtent, fCoarseExtent);
 
-    plTaskSystem::ParallelForIndexed(0u, uiNumBlocks, [this, pPhysics, &queryParams, vBoxExtents, vCoarseExtents, fVoxelSize, uiBlocksX, uiBlocksY](plUInt32 uiFirst, plUInt32 uiEnd) {
+    Plasma::ParallelFor<plUInt32>(0u, uiNumBlocks, 0u, [this, pPhysics, &queryParams, vBoxExtents, vCoarseExtents, fVoxelSize, uiBlocksX, uiBlocksY](plUInt32 uiFirst, plUInt32 uiEnd) {
       const plTransform xformIdentity = plTransform::MakeIdentity();
       for (plUInt32 b = uiFirst; b < uiEnd; ++b)
       {
@@ -300,7 +300,7 @@ bool plAiVoxelWorldModule::VoxelizeWorld(plUInt32 uiCollisionLayer)
         }
       }
     },
-      "VoxelizeOverlap");
+      Plasma::JobLane::Worker, "VoxelizeOverlap");
   }
 
   const plBoundingBox finalAABB = m_StaticGrid.GetAABB();

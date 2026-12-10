@@ -1,11 +1,13 @@
 #pragma once
 
 #include <AiPlugin/Navigation/NavMesh.h>
-#include <Foundation/Threading/TaskSystem.h>
+#include <Foundation/Threading/JobSystem.h>
+#include <Foundation/Types/RefCounted.h>
+#include <Foundation/Types/SharedPtr.h>
 
 class plNavmeshGeoWorldModuleInterface;
 
-class plNavMeshSectorGenerationTask : public plTask
+class plNavMeshSectorGenerationTask : public plRefCounted
 {
 public:
   plAiNavMesh::SectorID m_SectorID = plInvalidIndex;
@@ -32,6 +34,5 @@ public:
   /// traversal cost in all path search filters.
   plHybridArray<plBoundingBox, 4> m_AvoidZones;
 
-protected:
-  virtual void Execute() override;
+  void Execute();
 };

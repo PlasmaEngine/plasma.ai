@@ -85,8 +85,7 @@ void plAiTacticalWorldModule::Deinitialize()
   {
     if (slot.m_bInFlight)
     {
-      plTaskSystem::CancelGroup(slot.m_TaskID).IgnoreResult();
-      plTaskSystem::WaitForGroup(slot.m_TaskID);
+      slot.m_JobHandle.Cancel(true);
       slot.m_bInFlight = false;
     }
   }
@@ -301,30 +300,22 @@ void plAiTacticalWorldModule::UpdateExecute(const UpdateContext& ctxt)
 
   m_PendingQueue.RemoveAtAndCopy(0, uiCount);
 
-  // one scratch per potential parallel invocation (crowd-module idiom)
-  const plUInt32 uiMaxInvocations = plTaskSystem::GetWorkerThreadCount(plWorkerThreadType::ShortTasks) * 2 + 1;
+  // one scratch per worker slot (crowd-module idiom)
+  const plUInt32 uiSlotCount = Plasma::JobSystem::GetWorkerSlotCount();
 
-  while (m_Scratch.GetCount() < uiMaxInvocations)
+  while (m_Scratch.GetCount() < uiSlotCount)
   {
     m_Scratch.ExpandAndGetRef();
   }
 
-  m_uiScratchCounter = 0;
-
-  plParallelForParams params;
-  params.m_uiBinSize = 1; // queries are heavyweight units of work
-  params.m_uiMaxTasksPerThread = 2;
-
-  plTaskSystem::ParallelForIndexed(0u, m_ExecuteList.GetCount(),
-    [this](plUInt32 uiFirst, plUInt32 uiEnd) {
-      const plUInt32 uiScratchIndex = static_cast<plUInt32>(m_uiScratchCounter.Increment() - 1);
-
+  Plasma::ParallelFor<plUInt32>(0u, m_ExecuteList.GetCount(), 1u,
+    [this](plUInt32 uiFirst, plUInt32 uiEnd, plUInt32 uiWorkerSlot) {
       for (plUInt32 i = uiFirst; i < uiEnd; ++i)
       {
-        ExecuteQueryJob(m_ExecuteList[i], uiScratchIndex);
+        ExecuteQueryJob(m_ExecuteList[i], uiWorkerSlot);
       }
     },
-    "AiTacticalQueries", plTaskNesting::Never, params);
+    Plasma::JobLane::Worker, "AiTacticalQueries");
 
   m_uiStatQueriesExecuted = m_ExecuteList.GetCount();
 
@@ -917,7 +908,6 @@ void plAiTacticalWorldModule::DispatchBakes(const plAiNavMesh& navMesh, const pl
 
       pSlot = &m_BakeSlots.ExpandAndGetRef();
       pSlot->m_pTask = PL_DEFAULT_NEW(plAiCoverBakeTask);
-      pSlot->m_pTask->ConfigureTask("Bake AI Cover", plTaskNesting::Maybe);
     }
 
     plAiCoverBakeTask& task = *pSlot->m_pTask;
@@ -946,7 +936,13 @@ void plAiTacticalWorldModule::DispatchBakes(const plAiNavMesh& navMesh, const pl
 
     pSlot->m_uiEntryIndex = uiEntry;
     pSlot->m_uiGenerationAtDispatch = entry.m_uiChangeCounter;
-    pSlot->m_TaskID = plTaskSystem::StartSingleTask(pSlot->m_pTask, plTaskPriority::LongRunning);
+    plAiCoverBakeTask* pTask = pSlot->m_pTask.Borrow();
+    pSlot->m_JobHandle = Plasma::JobSystem::DispatchTracked(
+      [pTask](const std::atomic<bool>& bCanceled)
+      {
+        pTask->Execute(bCanceled);
+      },
+      Plasma::JobLane::Background, Plasma::JobFlags::None, "Bake AI Cover");
     pSlot->m_bInFlight = true;
 
     ++uiDispatched;
@@ -957,7 +953,7 @@ void plAiTacticalWorldModule::CollectFinishedBakes()
 {
   for (auto& slot : m_BakeSlots)
   {
-    if (!slot.m_bInFlight || !plTaskSystem::IsTaskGroupFinished(slot.m_TaskID))
+    if (!slot.m_bInFlight || !slot.m_JobHandle.IsFinished())
       continue;
 
     slot.m_bInFlight = false;

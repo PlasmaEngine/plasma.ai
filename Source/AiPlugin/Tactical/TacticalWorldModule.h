@@ -9,7 +9,7 @@
 #include <DetourNavMeshQuery.h>
 #include <Foundation/Threading/AtomicInteger.h>
 #include <Foundation/Threading/Mutex.h>
-#include <Foundation/Threading/TaskSystem.h>
+#include <Foundation/Threading/JobSystem.h>
 #include <Foundation/Types/SharedPtr.h>
 
 class plAiCoverBakeTask;
@@ -325,7 +325,7 @@ private:
   struct BakeSlot
   {
     plSharedPtr<plAiCoverBakeTask> m_pTask;
-    plTaskGroupID m_TaskID;
+    Plasma::JobHandle m_JobHandle;
     plUInt32 m_uiEntryIndex = plInvalidIndex;
     plUInt16 m_uiGenerationAtDispatch = 0;
     bool m_bInFlight = false;
@@ -373,7 +373,6 @@ private:
   };
 
   plDeque<Scratch> m_Scratch;
-  plAtomicInteger32 m_uiScratchCounter;
 
   // main-thread navmesh query (peek position projection); lazy init like the scratch queries
   dtNavMeshQuery m_MainThreadNavQuery;

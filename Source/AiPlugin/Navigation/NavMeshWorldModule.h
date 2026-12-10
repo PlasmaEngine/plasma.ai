@@ -213,7 +213,7 @@ private:
   struct BuildSlot
   {
     plSharedPtr<plNavMeshSectorGenerationTask> m_pTask;
-    plTaskGroupID m_TaskID;
+    Plasma::JobHandle m_JobHandle;
     bool m_bInFlight = false;
   };
 

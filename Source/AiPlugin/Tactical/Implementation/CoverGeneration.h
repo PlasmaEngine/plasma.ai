@@ -2,7 +2,9 @@
 
 #include <AiPlugin/Navigation/NavMesh.h>
 #include <AiPlugin/Tactical/TacticalTypes.h>
-#include <Foundation/Threading/TaskSystem.h>
+#include <Foundation/Types/RefCounted.h>
+
+#include <atomic>
 
 class plPhysicsWorldModuleInterface;
 struct dtMeshTile;
@@ -54,7 +56,7 @@ namespace plAiCoverGen
 /// Edges are walked in wall-contour order (chained end-to-start), so consecutive accepted points
 /// along one wall - including around corners - form a cover SURFACE (m_Surfaces + the points'
 /// m_uiSurface index). Surfaces break on probe failures, position gaps and contour ends.
-class plAiCoverBakeTask final : public plTask
+class plAiCoverBakeTask final : public plRefCounted
 {
 public:
   // inputs, set on the main thread before the task starts
@@ -75,6 +77,5 @@ public:
   plDynamicArray<plAiCoverPoint> m_Points;
   plDynamicArray<plAiCoverSurface> m_Surfaces; ///< wall strips over m_Points (see plAiCoverSurface)
 
-protected:
-  virtual void Execute() override;
+  void Execute(const std::atomic<bool>& bCanceled);
 };
