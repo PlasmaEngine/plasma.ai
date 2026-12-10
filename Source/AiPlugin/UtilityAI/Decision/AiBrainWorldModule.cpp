@@ -10,6 +10,7 @@
 #include <AiPlugin/Utils/AiCVars.h>
 #include <Core/Utils/Blackboard.h>
 #include <Foundation/Serialization/ReflectionSerializer.h>
+#include <Foundation/Threading/JobSystem.h>
 #include <GameEngine/AI/SensorComponent.h>
 #include <GameEngine/Gameplay/BlackboardComponent.h>
 #include <RendererCore/Debug/DebugRenderer.h>
@@ -1452,12 +1453,14 @@ void plAiBrainWorldModule::UpdateScore(const UpdateContext& context)
   const plTime tStart = plTime::Now();
   const plTime now = GetWorld()->GetClock().GetAccumulatedTime();
 
-  plTaskSystem::ParallelForIndexed(0u, m_DueAgents.GetCount(), [this, now](plUInt32 uiFirst, plUInt32 uiEnd) {
-    for (plUInt32 i = uiFirst; i < uiEnd; ++i)
-    {
-      ScoreAgent(m_Agents[m_DueAgents[i]], now);
-    }
-  });
+  Plasma::ParallelFor<plUInt32>(0u, m_DueAgents.GetCount(), 0u,
+    [this, now](plUInt32 uiFirst, plUInt32 uiEnd) {
+      for (plUInt32 i = uiFirst; i < uiEnd; ++i)
+      {
+        ScoreAgent(m_Agents[m_DueAgents[i]], now);
+      }
+    },
+    Plasma::JobLane::Worker, "AiBrainScore");
 
   m_UpdateTimeThisFrame += plTime::Now() - tStart;
 }

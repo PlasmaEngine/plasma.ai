@@ -144,7 +144,6 @@ private:
   };
 
   plDeque<Scratch> m_Scratch;
-  plAtomicInteger32 m_uiScratchCounter;
 
   const plPhysicsWorldModuleInterface* m_pPhysicsForQueries = nullptr; // valid during UpdateExecute's parallel section
   const plAiTacticalWorldModule* m_pTacticalForQueries = nullptr;      // valid during UpdateExecute's parallel section

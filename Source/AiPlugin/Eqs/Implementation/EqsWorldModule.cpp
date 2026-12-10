@@ -9,7 +9,7 @@
 #include <Core/Interfaces/PhysicsWorldModule.h>
 #include <Core/World/World.h>
 #include <Foundation/Configuration/CVar.h>
-#include <Foundation/Threading/TaskSystem.h>
+#include <Foundation/Threading/JobSystem.h>
 #include <GameEngine/Gameplay/BlackboardComponent.h>
 #include <RendererCore/Debug/DebugRenderer.h>
 
@@ -472,30 +472,22 @@ void plAiEqsWorldModule::UpdateExecute(const UpdateContext& ctxt)
 
     m_PendingQueue.RemoveAtAndCopy(0, uiCount);
 
-    // one scratch per potential parallel invocation (tactical/crowd-module idiom)
-    const plUInt32 uiMaxInvocations = plTaskSystem::GetWorkerThreadCount(plWorkerThreadType::ShortTasks) * 2 + 1;
+    // one scratch per worker slot (tactical/crowd-module idiom)
+    const plUInt32 uiSlotCount = Plasma::JobSystem::GetWorkerSlotCount();
 
-    while (m_Scratch.GetCount() < uiMaxInvocations)
+    while (m_Scratch.GetCount() < uiSlotCount)
     {
       m_Scratch.ExpandAndGetRef();
     }
 
-    m_uiScratchCounter = 0;
-
-    plParallelForParams params;
-    params.m_uiBinSize = 1; // queries are heavyweight units of work
-    params.m_uiMaxTasksPerThread = 2;
-
-    plTaskSystem::ParallelForIndexed(0u, m_ExecuteList.GetCount(),
-      [this](plUInt32 uiFirst, plUInt32 uiEnd) {
-        const plUInt32 uiScratchIndex = static_cast<plUInt32>(m_uiScratchCounter.Increment() - 1);
-
+    Plasma::ParallelFor<plUInt32>(0u, m_ExecuteList.GetCount(), 1u,
+      [this](plUInt32 uiFirst, plUInt32 uiEnd, plUInt32 uiWorkerSlot) {
         for (plUInt32 i = uiFirst; i < uiEnd; ++i)
         {
-          ExecuteQueryJob(m_ExecuteList[i], uiScratchIndex);
+          ExecuteQueryJob(m_ExecuteList[i], uiWorkerSlot);
         }
       },
-      "AiEqsQueries", plTaskNesting::Never, params);
+      Plasma::JobLane::Worker, "AiEqsQueries");
 
     m_uiStatQueriesExecuted = m_ExecuteList.GetCount();
 

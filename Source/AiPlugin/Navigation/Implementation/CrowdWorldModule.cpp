@@ -4,7 +4,7 @@
 #include <Core/World/World.h>
 #include <DetourProximityGrid.h>
 #include <Foundation/Configuration/CVar.h>
-#include <Foundation/Threading/TaskSystem.h>
+#include <Foundation/Threading/JobSystem.h>
 #include <RendererCore/Debug/DebugRenderer.h>
 
 plCVarBool cvar_AiCrowdEnable("AI.Crowd.Enable", true, plCVarFlags::Default, "Enable local avoidance between navigating agents.");
@@ -238,30 +238,22 @@ void plAiCrowdWorldModule::UpdateSolve(const UpdateContext& context)
         state.m_vPosition.x + state.m_fRadius, state.m_vPosition.y + state.m_fRadius);
     }
 
-    // one scratch per potential parallel invocation
-    const plUInt32 uiMaxInvocations = plTaskSystem::GetWorkerThreadCount(plWorkerThreadType::ShortTasks) * 2 + 1;
+    // one scratch per worker slot
+    const plUInt32 uiSlotCount = Plasma::JobSystem::GetWorkerSlotCount();
 
-    while (m_Scratch.GetCount() < uiMaxInvocations)
+    while (m_Scratch.GetCount() < uiSlotCount)
     {
       m_Scratch.ExpandAndGetRef();
     }
 
-    m_uiScratchCounter = 0;
-
-    plParallelForParams params;
-    params.m_uiBinSize = 16;
-    params.m_uiMaxTasksPerThread = 2;
-
-    plTaskSystem::ParallelForIndexed(0u, m_SolveList.GetCount(),
-      [this](plUInt32 uiFirst, plUInt32 uiEnd) {
-        const plUInt32 uiScratchIndex = static_cast<plUInt32>(m_uiScratchCounter.Increment() - 1);
-
+    Plasma::ParallelFor<plUInt32>(0u, m_SolveList.GetCount(), 16u,
+      [this](plUInt32 uiFirst, plUInt32 uiEnd, plUInt32 uiWorkerSlot) {
         for (plUInt32 i = uiFirst; i < uiEnd; ++i)
         {
-          SolveAgent(i, uiScratchIndex);
+          SolveAgent(i, uiWorkerSlot);
         }
       },
-      "AiCrowdSolve", plTaskNesting::Never, params);
+      Plasma::JobLane::Worker, "AiCrowdSolve");
 
     // results just written become readable, agents consume them next frame
     m_uiReadBuffer ^= 1;

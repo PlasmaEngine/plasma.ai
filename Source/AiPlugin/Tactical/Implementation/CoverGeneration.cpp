@@ -209,7 +209,7 @@ namespace
   }
 } // namespace
 
-void plAiCoverBakeTask::Execute()
+void plAiCoverBakeTask::Execute(const std::atomic<bool>& bCanceled)
 {
   m_Points.Clear();
   m_Surfaces.Clear();
@@ -258,6 +258,9 @@ void plAiCoverBakeTask::Execute()
 
   for (plUInt32 uiOrder = 0; uiOrder < edgeOrder.GetCount(); ++uiOrder)
   {
+    if (bCanceled.load(std::memory_order_relaxed))
+      return;
+
     if (chainStart[uiOrder])
     {
       iOpenSurface = -1; // a new wall contour never continues the previous surface
