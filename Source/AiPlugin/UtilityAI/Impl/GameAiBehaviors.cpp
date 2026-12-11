@@ -285,5 +285,5 @@ void plAiBehaviorQuip::ActivateBehavior(plGameObject& owner, const plAiPerceptio
 
 plTime plAiBehaviorQuip::GetCooldownDuration()
 {
-  return plTime::Seconds(5);
+  return plTime::MakeFromSeconds(5);
 }

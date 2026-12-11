@@ -20,7 +20,7 @@ struct plAiArchetypeSenseObject
   float m_fRangeScale = 1.0f;
   float m_fStrengthScale = 1.0f;
   float m_fDecayPerSecond = 0.5f;
-  plTime m_MemoryDuration = plTime::Seconds(10.0);
+  plTime m_MemoryDuration = plTime::MakeFromSeconds(10.0);
 };
 
 PL_DECLARE_REFLECTABLE_TYPE(PL_NO_LINKAGE, plAiArchetypeSenseObject);
@@ -39,7 +39,7 @@ public:
   // sight
   float m_fConfidenceGainPerSecond = 4.0f;
   float m_fConfidenceDecayPerSecond = 0.5f;
-  plTime m_TargetMemoryDuration = plTime::Seconds(10.0);
+  plTime m_TargetMemoryDuration = plTime::MakeFromSeconds(10.0);
 
   // stimulus senses
   plAiArchetypeSenseObject m_Hearing;
@@ -50,9 +50,9 @@ public:
   // reactivity
   bool m_bWakeOnStimulus = true;
   bool m_bWakeOnBehaviorEnd = true;
-  plTime m_MinWakeSpacing = plTime::Seconds(0.1);
+  plTime m_MinWakeSpacing = plTime::MakeFromSeconds(0.1);
   float m_fTargetSwitchMargin = 0.1f;
-  plTime m_TargetMinHold = plTime::Seconds(0.5);
+  plTime m_TargetMinHold = plTime::MakeFromSeconds(0.5);
   plTime m_MaxLockDuration;
 
   // scoring

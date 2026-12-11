@@ -433,7 +433,7 @@ void plAiThreatWorldModule::Update(const UpdateContext& ctxt)
 
   if (now >= m_NextTick)
   {
-    m_NextTick = now + plTime::Seconds(plMath::Max(0.05f, cvar_ThreatTickInterval.GetValue()));
+    m_NextTick = now + plTime::MakeFromSeconds(plMath::Max(0.05f, cvar_ThreatTickInterval.GetValue()));
     TickAgents(now);
   }
 

@@ -40,7 +40,7 @@ public:
 
   plHashedString m_sType;                          ///< [ property ] What kind of interaction this is ("Turret", "AmbushSpot", ...). AiPickSmartObject filters by it.
   float m_fUseRange = 1.5f;                        ///< [ property ] How close an agent must stand (to a slot) to use the object.
-  plTime m_UseDuration = plTime::Seconds(3.0);     ///< [ property ] Built-in use time when no game code handles the use message.
+  plTime m_UseDuration = plTime::MakeFromSeconds(3.0);     ///< [ property ] Built-in use time when no game code handles the use message.
   plDynamicArray<plAiSmartObjectSlot> m_Slots;     ///< [ property ] Usable positions (local). Empty = one implicit slot at the owner.
   plDynamicArray<plBlackboardEntry> m_UserEntries; ///< [ property ] Set on the USER's blackboard while used, reset to zero-values afterwards.
 

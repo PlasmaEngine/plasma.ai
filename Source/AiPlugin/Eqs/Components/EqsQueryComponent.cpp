@@ -144,7 +144,7 @@ void plAiEqsQueryComponent::Update()
       if (result.m_Status == plAiEqsQueryResult::Status::AreaNotReady)
       {
         // streaming - retry shortly instead of reporting a failure
-        m_NextQuery = GetWorld()->GetClock().GetAccumulatedTime() + plTime::Seconds(0.5);
+        m_NextQuery = GetWorld()->GetClock().GetAccumulatedTime() + plTime::MakeFromSeconds(0.5);
         m_bRunOnce = false;
       }
       else

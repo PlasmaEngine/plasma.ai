@@ -43,7 +43,7 @@ public:
   plString m_sThreatObjectKey;                   ///< [ property ] Global key of the object acting as the threat (optional).
   plHashedString m_sThreatSlot;                  ///< [ property ] Context slot the threat position is passed to (default 'Threat').
   bool m_bClaimBest = false;                     ///< [ property ] Claim the best cover result (tests claim exclusion).
-  plTime m_QueryInterval = plTime::Seconds(0.5); ///< [ property ] How often to re-run the query.
+  plTime m_QueryInterval = plTime::MakeFromSeconds(0.5); ///< [ property ] How often to re-run the query.
 
   void SetThreatSlot(const char* szName) { m_sThreatSlot.Assign(szName); } // [ property ]
   const char* GetThreatSlot() const { return m_sThreatSlot.GetData(); }    // [ property ]

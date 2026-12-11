@@ -11,7 +11,7 @@ PL_BEGIN_COMPONENT_TYPE(plAiSmartObjectComponent, 1, plComponentMode::Static)
   {
     PL_MEMBER_PROPERTY("Type", m_sType),
     PL_MEMBER_PROPERTY("UseRange", m_fUseRange)->AddAttributes(new plDefaultValueAttribute(1.5f), new plClampValueAttribute(0.2f, 20.0f)),
-    PL_MEMBER_PROPERTY("UseDuration", m_UseDuration)->AddAttributes(new plDefaultValueAttribute(plTime::Seconds(3.0))),
+    PL_MEMBER_PROPERTY("UseDuration", m_UseDuration)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(3.0))),
     PL_ARRAY_MEMBER_PROPERTY("Slots", m_Slots),
     PL_ARRAY_MEMBER_PROPERTY("UserEntries", m_UserEntries),
   }

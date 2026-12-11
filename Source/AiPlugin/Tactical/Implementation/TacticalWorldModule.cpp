@@ -623,7 +623,7 @@ void plAiTacticalWorldModule::RunAgentProbes(const plPhysicsWorldModuleInterface
 
   const plTime now = GetWorld()->GetClock().GetAccumulatedTime();
   const plUInt32 uiMaxProbes = static_cast<plUInt32>(plMath::Clamp<plInt32>(cvar_TacticalMaxAgentProbesPerFrame, 1, 256));
-  const plTime interval = plTime::Seconds(plMath::Max(0.05f, cvar_TacticalAgentProbeInterval.GetValue()));
+  const plTime interval = plTime::MakeFromSeconds(plMath::Max(0.05f, cvar_TacticalAgentProbeInterval.GetValue()));
 
   plUInt32 uiProbed = 0;
 

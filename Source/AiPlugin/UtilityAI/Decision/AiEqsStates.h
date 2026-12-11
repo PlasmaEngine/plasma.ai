@@ -48,7 +48,7 @@ public:
   plHashedString m_sResultEntry;
   bool m_bClaimCover = true;
   bool m_bClaimSmartObject = true;
-  plTime m_ClaimTimeout = plTime::Seconds(20.0);
+  plTime m_ClaimTimeout = plTime::MakeFromSeconds(20.0);
   bool m_bReleaseClaimOnExit = false;
 
 private:

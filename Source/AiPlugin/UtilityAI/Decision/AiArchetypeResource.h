@@ -20,7 +20,7 @@ struct PL_AIPLUGIN_DLL plAiSenseProfile
   float m_fRangeScale = 1.0f;                      ///< scales the radius of the stimuli this sense receives
   float m_fStrengthScale = 1.0f;                   ///< scales the confidence a stimulus gives
   float m_fDecayPerSecond = 0.5f;                  ///< only when not using the sight settings
-  plTime m_MemoryDuration = plTime::Seconds(10.0); ///< only when not using the sight settings
+  plTime m_MemoryDuration = plTime::MakeFromSeconds(10.0); ///< only when not using the sight settings
 };
 
 /// \brief Defines a type of AI agent: its behavior set, blackboard template, team and perception tuning.
@@ -36,7 +36,7 @@ struct PL_AIPLUGIN_DLL plAiArchetypeResourceDescriptor
   // sight
   float m_fConfidenceGainPerSecond = 4.0f;
   float m_fConfidenceDecayPerSecond = 0.5f;
-  plTime m_TargetMemoryDuration = plTime::Seconds(10.0);
+  plTime m_TargetMemoryDuration = plTime::MakeFromSeconds(10.0);
 
   // stimulus senses, indexed by plAiStimulusType (Sight has no profile; it uses the fields above)
   plAiSenseProfile m_Hearing;
@@ -47,11 +47,11 @@ struct PL_AIPLUGIN_DLL plAiArchetypeResourceDescriptor
   // reactivity: events that trigger a decision before the next scheduled one
   bool m_bWakeOnStimulus = true;                  ///< a stimulus the agent perceives
   bool m_bWakeOnBehaviorEnd = true;               ///< the active behavior reports Done or Failed
-  plTime m_MinWakeSpacing = plTime::Seconds(0.1); ///< woken decisions are at least this far apart
+  plTime m_MinWakeSpacing = plTime::MakeFromSeconds(0.1); ///< woken decisions are at least this far apart
 
   // target switching within the active behavior
   float m_fTargetSwitchMargin = 0.1f;            ///< a new target must score at least this much higher
-  plTime m_TargetMinHold = plTime::Seconds(0.5); ///< and the current target must have been held this long
+  plTime m_TargetMinHold = plTime::MakeFromSeconds(0.5); ///< and the current target must have been held this long
 
   plTime m_MaxLockDuration; ///< a behavior lock is ignored after this long; zero = no limit
 

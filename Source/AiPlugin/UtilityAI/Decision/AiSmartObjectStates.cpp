@@ -16,7 +16,7 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plStateMachineState_AiPickSmartObject, 1, plRTTI
     PL_MEMBER_PROPERTY("SearchRadius", m_fSearchRadius)->AddAttributes(new plDefaultValueAttribute(12.0f), new plClampValueAttribute(0.5f, 200.0f)),
     PL_ACCESSOR_PROPERTY("TargetEntry", GetTargetEntry, SetTargetEntry)->AddAttributes(new plDefaultValueAttribute(plStringView("Ai_SmartObjectPos"))),
     PL_ACCESSOR_PROPERTY("ResultEntry", GetResultEntry, SetResultEntry)->AddAttributes(new plDefaultValueAttribute(plStringView("Ai_SmartObjectResult"))),
-    PL_MEMBER_PROPERTY("ClaimTimeout", m_ClaimTimeout)->AddAttributes(new plDefaultValueAttribute(plTime::Seconds(20.0))),
+    PL_MEMBER_PROPERTY("ClaimTimeout", m_ClaimTimeout)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(20.0))),
     PL_MEMBER_PROPERTY("ReleaseClaimOnExit", m_bReleaseClaimOnExit),
   }
   PL_END_PROPERTIES;

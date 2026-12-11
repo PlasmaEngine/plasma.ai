@@ -187,7 +187,7 @@ float plAiBehaviorView::BuildHeader(plUiElement* pRoot, float fWidth)
     0.0, 1.0);
 
   numberField("Cooldown", "Cooldown", static_cast<float>(pProps->m_CooldownDuration.GetSeconds()), 1, "s", 70.0f, "After deactivation the behavior scores 0 for this long.", [this](double fValue)
-    { m_pWindow->SetRootValue("Cooldown", plVariant(plTime::Seconds(fValue)), "Change Cooldown"); },
+    { m_pWindow->SetRootValue("Cooldown", plVariant(plTime::MakeFromSeconds(fValue)), "Change Cooldown"); },
     0.0, 3600.0);
 
   const float fHeight = flow.GetBottom() + 3.0f;

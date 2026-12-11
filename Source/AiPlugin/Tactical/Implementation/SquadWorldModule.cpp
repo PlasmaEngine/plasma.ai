@@ -462,7 +462,7 @@ void plAiSquadWorldModule::UpdateSquads(const UpdateContext& ctxt)
     if (!squad.m_bInUse || now < squad.m_NextTick)
       continue;
 
-    squad.m_NextTick = now + plTime::Seconds(plMath::Max(0.05f, cvar_SquadTickInterval.GetValue()));
+    squad.m_NextTick = now + plTime::MakeFromSeconds(plMath::Max(0.05f, cvar_SquadTickInterval.GetValue()));
     ++uiTicked;
 
     TickSquad(squad, now);
@@ -607,7 +607,7 @@ void plAiSquadWorldModule::ShareTargets(Squad& squad, plTime now)
   if (squad.m_fSharedConfidence < m_Config.m_fShareConfidence)
     return;
 
-  if (now - squad.m_LastShare < plTime::Seconds(plMath::Max(0.05f, m_Config.m_fShareInterval)))
+  if (now - squad.m_LastShare < plTime::MakeFromSeconds(plMath::Max(0.05f, m_Config.m_fShareInterval)))
     return;
 
   squad.m_LastShare = now;
@@ -668,11 +668,11 @@ void plAiSquadWorldModule::ShareTargets(Squad& squad, plTime now)
 void plAiSquadWorldModule::EvaluateIntent(Squad& squad, plTime now)
 {
   const float fDwell = plMath::Max(0.0f, cvar_SquadIntentMinDwell.GetValue());
-  const bool bDwellElapsed = (now - squad.m_IntentSince) >= plTime::Seconds(fDwell);
+  const bool bDwellElapsed = (now - squad.m_IntentSince) >= plTime::MakeFromSeconds(fDwell);
 
   plAiSquadIntent::Enum newIntent = static_cast<plAiSquadIntent::Enum>(squad.m_Intent.GetValue());
 
-  const plTime retreatHold = plTime::Seconds(plMath::Max(0.0f, cvar_SquadRetreatHoldTime.GetValue()));
+  const plTime retreatHold = plTime::MakeFromSeconds(plMath::Max(0.0f, cvar_SquadRetreatHoldTime.GetValue()));
   const plUInt16 uiRetreatLosses = static_cast<plUInt16>(plMath::Ceil(plMath::Clamp(cvar_SquadRetreatLossFraction.GetValue(), 0.05f, 1.0f) * squad.m_uiPeakSize));
   const bool bLossesReached = squad.m_uiLosses >= uiRetreatLosses && squad.m_uiPeakSize >= 2;
 
@@ -757,7 +757,7 @@ void plAiSquadWorldModule::EvaluateIntent(Squad& squad, plTime now)
 void plAiSquadWorldModule::AssignAttackTokens(Squad& squad, plTime now)
 {
   const plUInt32 uiMaxTokens = m_Config.m_uiAttackTokens;
-  const plTime minHold = plTime::Seconds(plMath::Max(0.0f, cvar_SquadTokenMinHold.GetValue()));
+  const plTime minHold = plTime::MakeFromSeconds(plMath::Max(0.0f, cvar_SquadTokenMinHold.GetValue()));
 
   auto rankMember = [&](const Member& member) -> float {
     const float fDist = (member.m_vPosition - squad.m_vSharedTargetPos).GetAsVec2().GetLength();
@@ -913,7 +913,7 @@ void plAiSquadWorldModule::AssignMoveTokensAndPositions(Squad& squad, plTime now
   }
 
   // bounding overwatch: one group moves toward the target, the other covers; swap periodically
-  if ((now - squad.m_LastBoundSwap) >= plTime::Seconds(plMath::Max(0.5f, cvar_SquadBoundPeriod.GetValue())))
+  if ((now - squad.m_LastBoundSwap) >= plTime::MakeFromSeconds(plMath::Max(0.5f, cvar_SquadBoundPeriod.GetValue())))
   {
     squad.m_uiMovingGroup ^= 1;
     squad.m_LastBoundSwap = now;

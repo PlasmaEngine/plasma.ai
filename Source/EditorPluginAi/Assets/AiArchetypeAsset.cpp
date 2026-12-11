@@ -23,7 +23,7 @@ PL_BEGIN_STATIC_REFLECTED_TYPE(plAiArchetypeSenseObject, plNoBase, 1, plRTTIDefa
     PL_MEMBER_PROPERTY("RangeScale", m_fRangeScale)->AddAttributes(new plDefaultValueAttribute(1.0f), new plClampValueAttribute(0.0f, 10.0f)),
     PL_MEMBER_PROPERTY("StrengthScale", m_fStrengthScale)->AddAttributes(new plDefaultValueAttribute(1.0f), new plClampValueAttribute(0.0f, 10.0f)),
     PL_MEMBER_PROPERTY("DecayPerSec", m_fDecayPerSecond)->AddAttributes(new plDefaultValueAttribute(0.5f), new plClampValueAttribute(0.0f, 100.0f)),
-    PL_MEMBER_PROPERTY("MemoryDuration", m_MemoryDuration)->AddAttributes(new plDefaultValueAttribute(plTime::Seconds(10.0))),
+    PL_MEMBER_PROPERTY("MemoryDuration", m_MemoryDuration)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(10.0))),
   }
   PL_END_PROPERTIES;
 }
@@ -39,16 +39,16 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plAiArchetypeAssetObject, 1, plRTTIDefaultAlloca
     PL_MEMBER_PROPERTY("SensorObjectName", m_sSensorObjectName),
     PL_MEMBER_PROPERTY("ConfidenceGainPerSec", m_fConfidenceGainPerSecond)->AddAttributes(new plDefaultValueAttribute(4.0f), new plClampValueAttribute(0.0f, 100.0f)),
     PL_MEMBER_PROPERTY("ConfidenceDecayPerSec", m_fConfidenceDecayPerSecond)->AddAttributes(new plDefaultValueAttribute(0.5f), new plClampValueAttribute(0.0f, 100.0f)),
-    PL_MEMBER_PROPERTY("TargetMemoryDuration", m_TargetMemoryDuration)->AddAttributes(new plDefaultValueAttribute(plTime::Seconds(10.0))),
+    PL_MEMBER_PROPERTY("TargetMemoryDuration", m_TargetMemoryDuration)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(10.0))),
     PL_MEMBER_PROPERTY("Hearing", m_Hearing),
     PL_MEMBER_PROPERTY("Damage", m_Damage),
     PL_MEMBER_PROPERTY("Custom", m_Custom),
     PL_MEMBER_PROPERTY("MaxTargets", m_uiMaxTargets)->AddAttributes(new plDefaultValueAttribute(8), new plClampValueAttribute(1, 64)),
     PL_MEMBER_PROPERTY("WakeOnStimulus", m_bWakeOnStimulus)->AddAttributes(new plDefaultValueAttribute(true)),
     PL_MEMBER_PROPERTY("WakeOnBehaviorEnd", m_bWakeOnBehaviorEnd)->AddAttributes(new plDefaultValueAttribute(true)),
-    PL_MEMBER_PROPERTY("MinWakeSpacing", m_MinWakeSpacing)->AddAttributes(new plDefaultValueAttribute(plTime::Seconds(0.1))),
+    PL_MEMBER_PROPERTY("MinWakeSpacing", m_MinWakeSpacing)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(0.1))),
     PL_MEMBER_PROPERTY("TargetSwitchMargin", m_fTargetSwitchMargin)->AddAttributes(new plDefaultValueAttribute(0.1f), new plClampValueAttribute(0.0f, 1.0f)),
-    PL_MEMBER_PROPERTY("TargetMinHold", m_TargetMinHold)->AddAttributes(new plDefaultValueAttribute(plTime::Seconds(0.5))),
+    PL_MEMBER_PROPERTY("TargetMinHold", m_TargetMinHold)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(0.5))),
     PL_MEMBER_PROPERTY("MaxLockDuration", m_MaxLockDuration),
     PL_MEMBER_PROPERTY("ScoringVersion", m_uiScoringVersion)->AddAttributes(new plDefaultValueAttribute(1), new plClampValueAttribute(1, 2)),
   }

@@ -15,7 +15,7 @@ PL_BEGIN_COMPONENT_TYPE(plAiEqsQueryTestComponent, 1, plComponentMode::Static)
     PL_MEMBER_PROPERTY("ThreatObjectKey", m_sThreatObjectKey),
     PL_ACCESSOR_PROPERTY("ThreatSlot", GetThreatSlot, SetThreatSlot)->AddAttributes(new plDefaultValueAttribute(plStringView("Threat"))),
     PL_MEMBER_PROPERTY("ClaimBest", m_bClaimBest),
-    PL_MEMBER_PROPERTY("QueryInterval", m_QueryInterval)->AddAttributes(new plDefaultValueAttribute(plTime::Seconds(0.5))),
+    PL_MEMBER_PROPERTY("QueryInterval", m_QueryInterval)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(0.5))),
   }
   PL_END_PROPERTIES;
 
@@ -132,7 +132,7 @@ void plAiEqsQueryTestComponent::Update()
       {
         if (auto* pTactical = GetWorld()->GetModule<plAiTacticalWorldModule>())
         {
-          pTactical->ClaimCover(result.m_TopN[0].m_hCover, GetOwner()->GetHandle(), plTime::Seconds(10.0));
+          pTactical->ClaimCover(result.m_TopN[0].m_hCover, GetOwner()->GetHandle(), plTime::MakeFromSeconds(10.0));
         }
       }
     }

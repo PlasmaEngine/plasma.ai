@@ -33,7 +33,7 @@ public:
   float m_fSearchRadius = 12.0f;
   plHashedString m_sTargetEntry;  ///< default "Ai_SmartObjectPos"
   plHashedString m_sResultEntry;  ///< default "Ai_SmartObjectResult"
-  plTime m_ClaimTimeout = plTime::Seconds(20.0);
+  plTime m_ClaimTimeout = plTime::MakeFromSeconds(20.0);
   bool m_bReleaseClaimOnExit = false;
 };
 

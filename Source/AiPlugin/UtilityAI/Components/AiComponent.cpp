@@ -81,7 +81,7 @@ void plAiComponent::Update()
     m_BehaviorManager.SetActiveBehavior(*GetOwner(), nullptr, nullptr, m_ActionQueue);
   }
 
-  if (cs.m_bAllowBehaviorSwitch && GetWorld()->GetClock().GetAccumulatedTime() > m_LastAiUpdate + plTime::Seconds(0.5))
+  if (cs.m_bAllowBehaviorSwitch && GetWorld()->GetClock().GetAccumulatedTime() > m_LastAiUpdate + plTime::MakeFromSeconds(0.5))
   {
     if (!m_BehaviorManager.HasActiveBehavior())
     {

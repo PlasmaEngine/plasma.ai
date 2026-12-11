@@ -17,7 +17,7 @@ PL_BEGIN_COMPONENT_TYPE(plNavMeshObstacleComponent, 3, plComponentMode::Static)
   {
     PL_ENUM_MEMBER_PROPERTY("Mode", plAiNavObstacleMode, m_Mode),
     PL_MEMBER_PROPERTY("MoveThreshold", m_fMoveThreshold)->AddAttributes(new plDefaultValueAttribute(0.5f), new plClampValueAttribute(0.05f, 100.0f)),
-    PL_MEMBER_PROPERTY("ReinvalidateCooldown", m_ReinvalidateCooldown)->AddAttributes(new plDefaultValueAttribute(plTime::Seconds(0.5))),
+    PL_MEMBER_PROPERTY("ReinvalidateCooldown", m_ReinvalidateCooldown)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(0.5))),
   }
   PL_END_PROPERTIES;
 

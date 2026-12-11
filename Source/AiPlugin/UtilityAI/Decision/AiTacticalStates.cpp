@@ -26,7 +26,7 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plStateMachineState_AiPickTacticalPoint, 1, plRT
     PL_ACCESSOR_PROPERTY("TargetEntry", GetTargetEntry, SetTargetEntry)->AddAttributes(new plDefaultValueAttribute(plStringView("Ai_TacticalTarget"))),
     PL_ACCESSOR_PROPERTY("ResultEntry", GetResultEntry, SetResultEntry)->AddAttributes(new plDefaultValueAttribute(plStringView("Ai_TacticalResult"))),
     PL_MEMBER_PROPERTY("ClaimCover", m_bClaimCover)->AddAttributes(new plDefaultValueAttribute(true)),
-    PL_MEMBER_PROPERTY("ClaimTimeout", m_ClaimTimeout)->AddAttributes(new plDefaultValueAttribute(plTime::Seconds(20.0))),
+    PL_MEMBER_PROPERTY("ClaimTimeout", m_ClaimTimeout)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(20.0))),
     PL_MEMBER_PROPERTY("ReleaseClaimOnExit", m_bReleaseClaimOnExit),
   }
   PL_END_PROPERTIES;
@@ -208,7 +208,7 @@ void plStateMachineState_AiPickTacticalPoint::Update(plStateMachineInstance& ref
     if (pData->m_uiRetries < 3)
     {
       ++pData->m_uiRetries;
-      pData->m_RetryAt = pWorld->GetClock().GetAccumulatedTime() + plTime::Seconds(0.5);
+      pData->m_RetryAt = pWorld->GetClock().GetAccumulatedTime() + plTime::MakeFromSeconds(0.5);
     }
     else
     {
@@ -250,7 +250,7 @@ void plStateMachineState_AiPickTacticalPoint::Update(plStateMachineInstance& ref
   if (pData->m_uiRetries < 3)
   {
     ++pData->m_uiRetries;
-    pData->m_RetryAt = pWorld->GetClock().GetAccumulatedTime() + plTime::Seconds(0.25);
+    pData->m_RetryAt = pWorld->GetClock().GetAccumulatedTime() + plTime::MakeFromSeconds(0.25);
     return;
   }
 

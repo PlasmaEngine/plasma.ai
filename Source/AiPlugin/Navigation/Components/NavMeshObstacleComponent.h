@@ -55,7 +55,7 @@ public:
   void InvalidateSectors(); // [ scriptable ]
 
   float m_fMoveThreshold = 0.5f;                          ///< [ property ] How far a dynamic obstacle must move before affected sectors are rebuilt.
-  plTime m_ReinvalidateCooldown = plTime::Seconds(0.5);   ///< [ property ] Minimum time between rebuilds triggered by movement.
+  plTime m_ReinvalidateCooldown = plTime::MakeFromSeconds(0.5);   ///< [ property ] Minimum time between rebuilds triggered by movement.
   plEnum<plAiNavObstacleMode> m_Mode;                     ///< [ property ] Hard block (carve) or soft (high path cost) avoidance.
 
 private:

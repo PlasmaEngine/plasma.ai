@@ -335,8 +335,8 @@ PL_BEGIN_DYNAMIC_REFLECTED_TYPE(plStateMachineState_AiWait, 1, plRTTIDefaultAllo
 {
   PL_BEGIN_PROPERTIES
   {
-    PL_MEMBER_PROPERTY("MinDuration", m_MinDuration)->AddAttributes(new plDefaultValueAttribute(plTime::Seconds(1.0)), new plClampValueAttribute(plTime::MakeZero(), plVariant())),
-    PL_MEMBER_PROPERTY("MaxDuration", m_MaxDuration)->AddAttributes(new plDefaultValueAttribute(plTime::Seconds(1.0)), new plClampValueAttribute(plTime::MakeZero(), plVariant())),
+    PL_MEMBER_PROPERTY("MinDuration", m_MinDuration)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(1.0)), new plClampValueAttribute(plTime::MakeZero(), plVariant())),
+    PL_MEMBER_PROPERTY("MaxDuration", m_MaxDuration)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(1.0)), new plClampValueAttribute(plTime::MakeZero(), plVariant())),
     PL_MEMBER_PROPERTY("ResultEntry", m_sResultEntry),
     PL_MEMBER_PROPERTY("EndBehaviorWhenDone", m_bEndBehaviorWhenDone),
   }

@@ -15,7 +15,7 @@ PL_BEGIN_COMPONENT_TYPE(plAiTacticalQueryTestComponent, 1, plComponentMode::Stat
     PL_MEMBER_PROPERTY("RadiusMax", m_fRadiusMax)->AddAttributes(new plDefaultValueAttribute(12.0f), new plClampValueAttribute(0.5f, 200.0f)),
     PL_MEMBER_PROPERTY("ThreatObjectKey", m_sThreatObjectKey),
     PL_MEMBER_PROPERTY("ClaimBest", m_bClaimBest),
-    PL_MEMBER_PROPERTY("QueryInterval", m_QueryInterval)->AddAttributes(new plDefaultValueAttribute(plTime::Seconds(0.5))),
+    PL_MEMBER_PROPERTY("QueryInterval", m_QueryInterval)->AddAttributes(new plDefaultValueAttribute(plTime::MakeFromSeconds(0.5))),
   }
   PL_END_PROPERTIES;
 
@@ -99,7 +99,7 @@ void plAiTacticalQueryTestComponent::Update()
 
       if (m_bClaimBest && result.m_Status == plAiTacticalQueryResult::Status::Ready && result.m_TopN[0].m_CoverHandle.IsValid())
       {
-        m_pTacticalModule->ClaimCover(result.m_TopN[0].m_CoverHandle, GetOwner()->GetHandle(), plTime::Seconds(10.0));
+        m_pTacticalModule->ClaimCover(result.m_TopN[0].m_CoverHandle, GetOwner()->GetHandle(), plTime::MakeFromSeconds(10.0));
       }
     }
   }
