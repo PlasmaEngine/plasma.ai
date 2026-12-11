@@ -36,7 +36,7 @@ namespace
   {
     plHashedString sHashed;
     sHashed.Assign(sEntry);
-    writer.Publish(ref_board, sHashed);
+    plUiPublishDrawList(ref_board, sHashed, writer);
   }
 
   plString FormatClock(double fSeconds)
