@@ -40,7 +40,7 @@ namespace
   {
     plHashedString sHashed;
     sHashed.Assign(sEntry);
-    writer.Publish(ref_board, sHashed);
+    plUiPublishDrawList(ref_board, sHashed, writer);
   }
 
   /// Ready sectors are quiet, building ones carry the AI colour, failed ones the danger colour.
@@ -1890,7 +1890,7 @@ void plAiDebuggerView::PublishSquadMap(const plAiDebugFrame::Squad* pSquad)
     {
       const plVec2 vTarget = toMap(pSquad->m_vTarget.GetAsVec2());
       const plVec2 triangle[3] = {plVec2(vTarget.x, vTarget.y - 9.0f), plVec2(vTarget.x + 8.0f, vTarget.y + 6.0f), plVec2(vTarget.x - 8.0f, vTarget.y + 6.0f)};
-      w.Triangles(plArrayPtr<const plVec2>(triangle, 3), Foreground());
+      w.Triangles(plUiPoints(plArrayPtr<const plVec2>(triangle, 3)), Foreground());
       w.Text(plRectFloat(vTarget.x + 10.0f, vTarget.y - 7.0f, 100.0f, 14.0f), "Enemy", Foreground(), FontSize - 2);
     }
 

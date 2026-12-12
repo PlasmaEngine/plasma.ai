@@ -62,7 +62,7 @@ namespace
   {
     plHashedString sHashed;
     sHashed.Assign(sEntry);
-    writer.Publish(ref_board, sHashed);
+    plUiPublishDrawList(ref_board, sHashed, writer);
   }
 
   /// "4 considerations, target, cooldown 4.0s" (dot-separated), or the unresolved note.
@@ -495,7 +495,7 @@ namespace
 
     const float x = frame.X(0.0);
     const plVec2 marker[] = {plVec2(x, frame.m_fTop - 8.0f), plVec2(x - 4.0f, frame.m_fTop - 14.0f), plVec2(x + 4.0f, frame.m_fTop - 14.0f)};
-    ref_writer.Triangles(plMakeArrayPtr(marker), AiColor());
+    ref_writer.Triangles(plUiPoints(plMakeArrayPtr(marker)), AiColor());
     ref_writer.Text(plRectFloat(x + 7.0f, 4.0f, 60.0f, 14.0f), "stimulus", Dim(), MinFontSize);
   }
 
@@ -514,7 +514,7 @@ namespace
     }
 
     if (points.GetCount() >= 2)
-      ref_writer.Polyline(points.GetArrayPtr(), plAiEngineUi::AiColor(), 2.0f);
+      ref_writer.Polyline(plUiPoints(points.GetArrayPtr()), plAiEngineUi::AiColor(), 2.0f);
   }
 
   /// The memory window, measured from the last stimulus.

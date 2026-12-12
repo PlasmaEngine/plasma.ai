@@ -44,7 +44,7 @@ namespace
   {
     plHashedString sHashed;
     sHashed.Assign(sEntry);
-    writer.Publish(ref_board, sHashed);
+    plUiPublishDrawList(ref_board, sHashed, writer);
   }
 
   plString PrettyName(const plRTTI* pRtti)
@@ -1083,7 +1083,7 @@ void plAiEqsPreviewView::DrawScatter()
 
     const plVec2 t = ToScreen(m_Simulation.m_vThreat);
     const plVec2 triangle[] = {t + plVec2(0, -7), t + plVec2(6, 5), t + plVec2(-6, 5)};
-    writer.Triangles(plMakeArrayPtr(triangle), Danger());
+    writer.Triangles(plUiPoints(plMakeArrayPtr(triangle)), Danger());
     writer.Text(plRectFloat(t.x + 9.0f, t.y - 3.0f, 80.0f, 14.0f), "Threat", Danger(), FontSize - 1);
   }
 

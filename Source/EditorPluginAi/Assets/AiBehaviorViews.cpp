@@ -38,7 +38,7 @@ namespace
   {
     plHashedString sHashed;
     sHashed.Assign(sEntry);
-    writer.Publish(ref_board, sHashed);
+    plUiPublishDrawList(ref_board, sHashed, writer);
   }
 
   plInt32 GetLogicType(const plAiBehaviorAssetObject* pProps)
@@ -918,7 +918,7 @@ void plAiScorePreviewView::DrawSparklines()
         points.PushBack(plVec2(x, y));
       }
 
-      writer.Polyline(points, AiColor(), 1.5f);
+      writer.Polyline(plUiPoints(points), AiColor(), 1.5f);
     }
 
     Publish(GetBoard(), writer, Name("Score.Spark.", uiRow, ""));

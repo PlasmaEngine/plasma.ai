@@ -229,7 +229,7 @@ namespace plAiEngineUi
       points[i] = plVec2(inner.x + t * inner.width, inner.y + (1.0f - plMath::Saturate(fValue)) * inner.height);
     }
 
-    ref_writer.Polyline(plMakeArrayPtr(points), AiColor(), 2.0f);
+    ref_writer.Polyline(plUiPoints(plMakeArrayPtr(points)), AiColor(), 2.0f);
   }
 
   void DrawNoCurve(plUiDrawListWriter& ref_writer, const plRectFloat& rect)
@@ -265,7 +265,7 @@ namespace plAiEngineUi
       triangles[i * 3 + 2] = corners[(i + 1) % 10];
     }
 
-    ref_writer.Triangles(plMakeArrayPtr(triangles), color);
+    ref_writer.Triangles(plUiPoints(plMakeArrayPtr(triangles)), color);
   }
 
   plString FormatNumber(double fValue, plUInt32 uiDecimals)
