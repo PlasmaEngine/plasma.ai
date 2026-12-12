@@ -5,7 +5,7 @@
 #include <Core/World/Component.h>
 #include <Core/World/World.h>
 
-using plAiEncounterWaveComponentManager = plComponentManager<class plAiEncounterWaveComponent, plBlockStorageType::Compact>;
+using plAiEncounterWaveComponentManager = plComponentManager<class plAiEncounterWaveComponent>;
 
 /// \brief One wave of an encounter: which spawner it starts, and when.
 ///

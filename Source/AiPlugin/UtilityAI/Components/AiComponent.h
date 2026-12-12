@@ -8,7 +8,7 @@
 #include <AiPlugin/UtilityAI/Framework/AiPerceptionManager.h>
 #include <AiPlugin/UtilityAI/Framework/AiSensorManager.h>
 
-using plAiComponentManager = plComponentManagerSimple<class plAiComponent, plComponentUpdateType::WhenSimulating, plBlockStorageType::FreeList>;
+using plAiComponentManager = plComponentManagerSimple<class plAiComponent, plComponentUpdateType::WhenSimulating>;
 
 /// \brief DEPRECATED: legacy hardcoded utility AI component.
 ///

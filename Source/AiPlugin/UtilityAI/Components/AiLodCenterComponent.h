@@ -4,7 +4,7 @@
 #include <Core/World/Component.h>
 #include <Core/World/World.h>
 
-using plAiLodCenterComponentManager = plComponentManager<class plAiLodCenterComponent, plBlockStorageType::Compact>;
+using plAiLodCenterComponentManager = plComponentManager<class plAiLodCenterComponent>;
 
 /// \brief Marks the owner object as a center of AI relevance (typically the player or the camera).
 ///

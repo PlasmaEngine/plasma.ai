@@ -6,7 +6,7 @@
 
 struct plMsgDestructibleChanged;
 
-using plAiDestructionResponseComponentManager = plComponentManager<class plAiDestructionResponseComponent, plBlockStorageType::Compact>;
+using plAiDestructionResponseComponentManager = plComponentManager<class plAiDestructionResponseComponent>;
 
 /// \brief Invalidates navmesh (and, through it, cover) sectors when destructible geometry breaks.
 ///

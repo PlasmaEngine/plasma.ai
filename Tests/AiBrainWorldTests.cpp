@@ -66,7 +66,7 @@ PL_END_DYNAMIC_REFLECTED_TYPE;
 // clang-format on
 
 class plAiTestUseListenerComponent;
-using plAiTestUseListenerComponentManager = plComponentManager<plAiTestUseListenerComponent, plBlockStorageType::Compact>;
+using plAiTestUseListenerComponentManager = plComponentManager<plAiTestUseListenerComponent>;
 
 /// \brief Counts the use messages its smart object receives.
 class plAiTestUseListenerComponent : public plComponent

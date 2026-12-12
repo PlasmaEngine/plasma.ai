@@ -6,7 +6,7 @@
 #include <Core/World/World.h>
 #include <GameEngine/Gameplay/BlackboardComponent.h> // plBlackboardEntry
 
-using plAiSmartObjectComponentManager = plComponentManager<class plAiSmartObjectComponent, plBlockStorageType::Compact>;
+using plAiSmartObjectComponentManager = plComponentManager<class plAiSmartObjectComponent>;
 
 /// \brief Marks the owner object as an AI smart object: an authored interaction point agents can
 /// find, claim and use (a mounted turret, an ambush spot, a lean/idle point...).

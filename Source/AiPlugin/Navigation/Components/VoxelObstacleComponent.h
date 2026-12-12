@@ -5,7 +5,7 @@
 #include <Core/World/ComponentManager.h>
 #include <Foundation/Math/BoundingBox.h>
 
-using plAiVoxelObstacleComponentManager = plComponentManager<class plAiVoxelObstacleComponent, plBlockStorageType::Compact>;
+using plAiVoxelObstacleComponentManager = plComponentManager<class plAiVoxelObstacleComponent>;
 
 /// Represents a dynamic obstacle in the voxel navigation grid.
 ///

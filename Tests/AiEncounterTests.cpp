@@ -9,8 +9,8 @@
 #include <Tests/AiTestCheck.h>
 #include <Tests/AiTestWorld.h>
 
-using plAiTestSpawnerComponentManager = plComponentManager<class plAiTestSpawnerComponent, plBlockStorageType::Compact>;
-using plAiTestMessageSpawnerComponentManager = plComponentManager<class plAiTestMessageSpawnerComponent, plBlockStorageType::Compact>;
+using plAiTestSpawnerComponentManager = plComponentManager<class plAiTestSpawnerComponent>;
+using plAiTestMessageSpawnerComponentManager = plComponentManager<class plAiTestMessageSpawnerComponent>;
 
 /// \brief A spawner like a game's spawn controller: Activate() creates Count squad agents.
 class plAiTestSpawnerComponent : public plComponent

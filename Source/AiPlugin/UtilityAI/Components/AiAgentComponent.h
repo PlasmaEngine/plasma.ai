@@ -6,7 +6,7 @@
 #include <Core/World/Component.h>
 #include <Core/World/World.h>
 
-using plAiAgentComponentManager = plComponentManager<class plAiAgentComponent, plBlockStorageType::FreeList>;
+using plAiAgentComponentManager = plComponentManager<class plAiAgentComponent>;
 
 class plAiBrainWorldModule;
 
