@@ -8,8 +8,13 @@ public class PlasmaAiWorkspace : WorkspaceRules
     public PlasmaAiWorkspace(BuildContext context) : base(context)
     {
         TargetNames.Add("AiPlugin");
-        TargetNames.Add("EnginePluginAi");
-        TargetNames.Add("EditorPluginAi");
-        TargetNames.Add("AiSemanticsTests");
+
+        // Android builds the runtime plugin only.
+        if (context.Platform != TargetPlatform.Android)
+        {
+            TargetNames.Add("EnginePluginAi");
+            TargetNames.Add("EditorPluginAi");
+            TargetNames.Add("AiSemanticsTests");
+        }
     }
 }
