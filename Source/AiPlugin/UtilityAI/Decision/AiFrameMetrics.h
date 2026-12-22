@@ -12,11 +12,11 @@ struct plAiFrameMetrics
     using View = plFrameMetrics::View;
     static const char* const rows[] = {"A", "B", "C", "D", "E", "F", "G", "H"};
     static const plFrameMetrics::Column columns[] = {
-      {"In bounds", Unit::Count, View::Heatmap},
+      {"In bounds", Unit::Count, View::PointsXY},
       {"X [-64,64) m", Unit::Ratio, View::Chart},
       {"Y [-32,32) m", Unit::Ratio, View::Chart},
       {"Z [-64,64) m", Unit::Ratio, View::Chart}};
-    return plFrameMetrics::Register("plasma.ai.tracks", 1, "First eight agents - normalized XYZ", "Track", rows, columns, false);
+    return plFrameMetrics::Register("plasma.ai.tracks", 2, "First eight agents - normalized XYZ", "Track", rows, columns, false);
   }
 
   static plUInt64 RegisterAlert()
