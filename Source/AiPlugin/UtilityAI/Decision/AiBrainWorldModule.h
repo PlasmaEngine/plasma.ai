@@ -358,6 +358,12 @@ private:
   plUInt32 m_uiDecisionCursor = 0;
   plUInt32 m_uiFrameCounter = 0;
 
+#if PL_ENABLED(PL_COMPILE_FOR_DEVELOPMENT)
+  // Keep each anonymous track bound to its original component generation.
+  plComponentHandle m_ProfileTracks[8];
+  plUInt32 m_uiTrackSession = 0;
+#endif
+
   plDynamicArray<plComponentHandle> m_LodCenters;
   plDynamicArray<plVec3> m_LodCenterPositions; // gathered once per frame
 

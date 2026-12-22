@@ -579,7 +579,7 @@ namespace
     const plAiArchetypeResourceHandle hArchetype = CreateArchetype("AiTest/A3/Archetype", {CreateBehavior("AiTest/A3/Chase", std::move(chase))});
 
     plAiTestWorld world("AiTest A3");
-    SpawnAgent(world, "Agent", hArchetype);
+    const auto hTracked = SpawnAgent(world, "Agent", hArchetype);
 
     plGameObjectHandle hSource;
     world.CreateObject("NoiseMaker", plVec3(5, 0, 0), &hSource);
@@ -608,6 +608,15 @@ namespace
       plProfilingSystem::StartNewFrame();
       for (plUInt32 i = 0; i < 420; ++i)
       {
+        {
+          PL_LOCK(world.GetWorld().GetWriteMarker());
+          plGameObject* pTracked = nullptr;
+          if (world.GetWorld().TryGetObject(hTracked, pTracked))
+          {
+            const float x = i % 60 < 30 ? -16.0f : 16.0f;
+            pTracked->SetGlobalPosition(plVec3(x, 8.0f, -4.0f));
+          }
+        }
         world.Step(1);
         plThreadUtils::Sleep(plTime::MakeFromMilliseconds(50));
         plProfilingSystem::StartNewFrame();

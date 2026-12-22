@@ -1545,6 +1545,62 @@ void plAiBrainWorldModule::UpdateApply(const UpdateContext& context)
       plAiFrameMetrics::Submit(handle, m_FrameStats);
     }
 
+    static const bool bTracks = plCommandLineUtils::GetGlobalInstance()->GetBoolOption("-Profiler.AITracks", false);
+    if (bTracks && m_uiFrameCounter % 6 == 0)
+    {
+      static thread_local plFrameMetricBinding tracks;
+      if (const auto handle = tracks.Resolve(plAiFrameMetrics::RegisterTracks))
+      {
+        const auto session = plFrameMetrics::Generation();
+        if (session != m_uiTrackSession)
+        {
+          m_uiTrackSession = session;
+          for (auto& track : m_ProfileTracks)
+          {
+            track.Invalidate();
+          }
+        }
+
+        // Only inspect the first eight candidates. Never replace a removed agent.
+        const auto count = plMath::Min<plUInt32>(PL_ARRAY_SIZE(m_ProfileTracks), m_ActiveAgents.GetCount());
+        for (plUInt32 i = 0; i < count; ++i)
+        {
+          const auto candidate = m_Agents[m_ActiveAgents[i]].m_hComponent;
+          for (auto& track : m_ProfileTracks)
+          {
+            if (track == candidate)
+            {
+              break;
+            }
+            if (track.IsInvalidated())
+            {
+              track = candidate;
+              break;
+            }
+          }
+        }
+
+        float values[PL_ARRAY_SIZE(m_ProfileTracks) * 4] = {};
+        for (plUInt32 i = 0; i < PL_ARRAY_SIZE(m_ProfileTracks); ++i)
+        {
+          const auto& track = m_ProfileTracks[i];
+          const plAiAgentComponent* pAgent = nullptr;
+          if (!track.IsInvalidated() && GetWorld()->TryGetComponent(track, pAgent) && pAgent->IsActiveAndSimulating())
+          {
+            const auto position = pAgent->GetOwner()->GetGlobalPosition();
+            if (position.x >= -64 && position.x < 64 && position.y >= -32 && position.y < 32 && position.z >= -64 && position.z < 64)
+            {
+              values[4 * i] = 1;
+              values[4 * i + 1] = (position.x + 64) / 128;
+              values[4 * i + 2] = (position.y + 32) / 64;
+              values[4 * i + 3] = (position.z + 64) / 128;
+            }
+          }
+        }
+        plFrameMetrics::Snapshot(handle, values);
+      }
+    }
+
     // Explicit opt-in. Limit the additional world traversal to one in six frames.
     static const bool bDensity = plCommandLineUtils::GetGlobalInstance()->GetBoolOption("-Profiler.AIDensity", false);
     if (bDensity && m_uiFrameCounter % 6 == 0)
