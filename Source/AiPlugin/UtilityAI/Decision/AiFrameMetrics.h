@@ -6,6 +6,14 @@
 /// Opt in once per session. Submit from one selected source on the frame thread.
 struct plAiFrameMetrics
 {
+  static plUInt64 RegisterAlert()
+  {
+    static const char* const rows[] = {"Selected world"};
+    static const plFrameMetrics::Column columns[] = {
+      {"Peak alert tier", plFrameMetrics::Unit::Count, plFrameMetrics::View::Grid}};
+    return plFrameMetrics::Register("plasma.ai.alert", 1, "Maximum alert - XY 4 m cells", "Scope", rows, columns, false);
+  }
+
   static plUInt64 RegisterDensity()
   {
     static const char* const rows[] = {"Selected world"};
@@ -19,13 +27,18 @@ struct plAiFrameMetrics
   {
     float m_Cells[32 * 16] = {};
 
-    void Add(const plVec3& position)
+    void Add(const plVec3& position, plUInt8 uiAlert = 0, Density* pAlert = nullptr)
     {
       if (position.x >= -64 && position.x < 64 && position.y >= -32 && position.y < 32)
       {
         const auto x = static_cast<plUInt32>(plMath::Floor(position.x / 4.0f) + 16);
         const auto y = static_cast<plUInt32>(plMath::Floor(position.y / 4.0f) + 8);
-        m_Cells[(15 - y) * 32 + x] += 1.0f;
+        const auto cell = (15 - y) * 32 + x;
+        m_Cells[cell] += 1.0f;
+        if (pAlert)
+        {
+          pAlert->m_Cells[cell] = plMath::Max(pAlert->m_Cells[cell], static_cast<float>(uiAlert));
+        }
       }
     }
   };

@@ -20,6 +20,7 @@
 #include <AiPlugin/Utils/AiCVars.h>
 #include <Core/ResourceManager/ResourceManager.h>
 #include <Foundation/IO/MemoryStream.h>
+#include <Foundation/Profiling/Profiling.h>
 #include <Foundation/Threading/ThreadUtils.h>
 #include <GameEngine/Gameplay/BlackboardComponent.h>
 #include <Tests/AiTestCheck.h>
@@ -565,7 +566,7 @@ namespace
     Check(WasActivated("Plain"), "A1: an agent spawned after the deletion runs its behavior");
   }
 
-  void TestStimulusReachesAgent()
+  void TestStimulusReachesAgent(bool bProfile = false)
   {
     s_Record = TestRecord();
 
@@ -602,6 +603,16 @@ namespace
     world.Step(5);
     Check(WasActivated("Chase"), "A3: a stimulus published after the brain's gather still reaches the agent");
     Check(s_Record.m_hLastTarget == hSource, "A3: the stimulus source becomes the target");
+    if (bProfile)
+    {
+      plProfilingSystem::StartNewFrame();
+      for (plUInt32 i = 0; i < 420; ++i)
+      {
+        world.Step(1);
+        plThreadUtils::Sleep(plTime::MakeFromMilliseconds(50));
+        plProfilingSystem::StartNewFrame();
+      }
+    }
   }
 
   //////////////////////////////////////////////////////////////////////////
@@ -1698,6 +1709,11 @@ namespace
     }
   }
 } // namespace
+
+void RunProfiledStimulus()
+{
+  TestStimulusReachesAgent(true);
+}
 
 void RunBrainWorldTests()
 {

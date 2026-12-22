@@ -1553,16 +1553,24 @@ void plAiBrainWorldModule::UpdateApply(const UpdateContext& context)
       if (const auto handle = density.Resolve(plAiFrameMetrics::RegisterDensity))
       {
         plAiFrameMetrics::Density field;
+        static const bool bAlert = plCommandLineUtils::GetGlobalInstance()->GetBoolOption("-Profiler.AIAlert", false);
+        static thread_local plFrameMetricBinding alert;
+        const auto alertHandle = bAlert ? alert.Resolve(plAiFrameMetrics::RegisterAlert) : 0;
+        plAiFrameMetrics::Density levels;
         for (const plUInt32 uiSlot : m_ActiveAgents)
         {
           const auto& agent = m_Agents[uiSlot];
           const plAiAgentComponent* pAgent = nullptr;
           if (agent.m_bInUse && GetWorld()->TryGetComponent(agent.m_hComponent, pAgent))
           {
-            field.Add(pAgent->GetOwner()->GetGlobalPosition());
+            field.Add(pAgent->GetOwner()->GetGlobalPosition(), agent.m_uiAlertLevel, alertHandle ? &levels : nullptr);
           }
         }
         plFrameMetrics::Grid(handle, 32, 16, field.m_Cells);
+        if (alertHandle)
+        {
+          plFrameMetrics::Grid(alertHandle, 32, 16, levels.m_Cells);
+        }
       }
     }
   }
