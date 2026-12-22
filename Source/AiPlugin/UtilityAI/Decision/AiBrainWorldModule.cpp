@@ -4,6 +4,7 @@
 #include <AiPlugin/UtilityAI/Components/AiStimulusSourceComponent.h>
 #include <AiPlugin/UtilityAI/Decision/AiBehaviorLogic.h>
 #include <AiPlugin/UtilityAI/Decision/AiBrainWorldModule.h>
+#include <AiPlugin/UtilityAI/Decision/AiFrameMetrics.h>
 #include <AiPlugin/UtilityAI/Decision/AiUtilityEvaluator.h>
 #include <AiPlugin/UtilityAI/Perception/AiPerceptionRules.h>
 #include <AiPlugin/UtilityAI/Perception/AiPerceptionWorldModule.h>
@@ -11,6 +12,7 @@
 #include <Core/Utils/Blackboard.h>
 #include <Foundation/Serialization/ReflectionSerializer.h>
 #include <Foundation/Threading/JobSystem.h>
+#include <Foundation/Utilities/CommandLineUtils.h>
 #include <GameEngine/AI/SensorComponent.h>
 #include <GameEngine/Gameplay/BlackboardComponent.h>
 #include <RendererCore/Debug/DebugRenderer.h>
@@ -1532,6 +1534,39 @@ void plAiBrainWorldModule::UpdateApply(const UpdateContext& context)
   }
 
   m_FrameStats.m_UpdateTime = m_UpdateTimeThisFrame + (plTime::Now() - tStart);
+
+#if PL_ENABLED(PL_COMPILE_FOR_DEVELOPMENT)
+  static const plString sWorld = plCommandLineUtils::GetGlobalInstance()->GetStringOption("-Profiler.AIWorld");
+  if (!sWorld.IsEmpty() && GetWorld()->GetName() == sWorld)
+  {
+    static thread_local plFrameMetricBinding decisions;
+    if (const auto handle = decisions.Resolve(plAiFrameMetrics::Register))
+    {
+      plAiFrameMetrics::Submit(handle, m_FrameStats);
+    }
+
+    // Explicit opt-in. Limit the additional world traversal to one in six frames.
+    static const bool bDensity = plCommandLineUtils::GetGlobalInstance()->GetBoolOption("-Profiler.AIDensity", false);
+    if (bDensity && m_uiFrameCounter % 6 == 0)
+    {
+      static thread_local plFrameMetricBinding density;
+      if (const auto handle = density.Resolve(plAiFrameMetrics::RegisterDensity))
+      {
+        plAiFrameMetrics::Density field;
+        for (const plUInt32 uiSlot : m_ActiveAgents)
+        {
+          const auto& agent = m_Agents[uiSlot];
+          const plAiAgentComponent* pAgent = nullptr;
+          if (agent.m_bInUse && GetWorld()->TryGetComponent(agent.m_hComponent, pAgent))
+          {
+            field.Add(pAgent->GetOwner()->GetGlobalPosition());
+          }
+        }
+        plFrameMetrics::Grid(handle, 32, 16, field.m_Cells);
+      }
+    }
+  }
+#endif
 }
 
 PL_STATICLINK_FILE(AiPlugin, AiPlugin_UtilityAI_Decision_AiBrainWorldModule);

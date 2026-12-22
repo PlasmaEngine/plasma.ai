@@ -1,0 +1,55 @@
+#pragma once
+
+#include <AiPlugin/UtilityAI/Decision/AiDebugSnapshot.h>
+#include <Foundation/Profiling/FrameMetrics.h>
+
+/// Opt in once per session. Submit from one selected source on the frame thread.
+struct plAiFrameMetrics
+{
+  static plUInt64 RegisterDensity()
+  {
+    static const char* const rows[] = {"Selected world"};
+    static const plFrameMetrics::Column columns[] = {
+      {"Peak agents", plFrameMetrics::Unit::Count, plFrameMetrics::View::Grid}};
+    return plFrameMetrics::Register("plasma.ai.density", 1, "XY occupancy - 4 m cells", "Scope", rows, columns, false);
+  }
+
+  // Fixed origin keeps cells comparable across updates. Never export identities.
+  struct Density
+  {
+    float m_Cells[32 * 16] = {};
+
+    void Add(const plVec3& position)
+    {
+      if (position.x >= -64 && position.x < 64 && position.y >= -32 && position.y < 32)
+      {
+        const auto x = static_cast<plUInt32>(plMath::Floor(position.x / 4.0f) + 16);
+        const auto y = static_cast<plUInt32>(plMath::Floor(position.y / 4.0f) + 8);
+        m_Cells[(15 - y) * 32 + x] += 1.0f;
+      }
+    }
+  };
+
+  static plUInt64 Register()
+  {
+    using Unit = plFrameMetrics::Unit;
+    using View = plFrameMetrics::View;
+    static const char* const rows[] = {"Selected world"};
+    static const plFrameMetrics::Column columns[] = {
+      {"Decisions", Unit::Count, View::Reference},
+      {"Limit", Unit::Count, View::Chart},
+      {"Woken", Unit::Count, View::Chart},
+      {"Update", Unit::Milliseconds, View::Chart}};
+
+    return plFrameMetrics::Register("plasma.ai.decisions", 1, "Decision budget", "Scope", rows, columns, false);
+  }
+
+  static bool Submit(plUInt64 uiHandle, const plAiBrainFrameStats& stats)
+  {
+    const float values[] = {
+      static_cast<float>(stats.m_uiDecisions), static_cast<float>(stats.m_uiDecisionBudget),
+      static_cast<float>(stats.m_uiWokenDecisions), static_cast<float>(stats.m_UpdateTime.GetMilliseconds())};
+
+    return plFrameMetrics::Snapshot(uiHandle, values);
+  }
+};
