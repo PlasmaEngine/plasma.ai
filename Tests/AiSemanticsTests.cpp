@@ -5,6 +5,8 @@
 #include <Foundation/Configuration/Startup.h>
 #include <Foundation/IO/MemoryStream.h>
 #include <Foundation/IO/OSFile.h>
+#include <Foundation/Profiling/Profiling.h>
+#include <Foundation/Utilities/CommandLineUtils.h>
 #include <Foundation/Serialization/AbstractObjectGraph.h>
 #include <Foundation/Serialization/GraphVersioning.h>
 #include <Foundation/Serialization/ReflectionSerializer.h>
@@ -356,7 +358,30 @@ static void CheckMigratedEqsResource(const char* path)
 
 int main(int argc, char** argv)
 {
+  auto* args = plCommandLineUtils::GetGlobalInstance();
+  args->SetCommandLine(argc, argv);
   plStartup::StartupCoreSystems();
+  if (args->GetOptionIndex("-ProfileStimulusPort") >= 0)
+  {
+    const auto port = args->GetIntOption("-ProfileStimulusPort", 0);
+    plProfilingSystem::SessionDesc desc;
+    desc.m_sAppName = "Stimulus test";
+    plStringBuilder path = plOSFile::GetCurrentWorkingDirectory();
+    path.AppendPath("Stimulus.plprof");
+    desc.m_sCaptureFile = path;
+    desc.m_uiListenPort = static_cast<plUInt16>(port);
+    if (port < 24000 || port >= 43000 || plOSFile::ExistsFile(desc.m_sCaptureFile) ||
+        plProfilingSystem::StartSession(desc).Failed())
+    {
+      plStartup::ShutdownCoreSystems();
+      return 2;
+    }
+    RunProfiledStimulus();
+    plProfilingSystem::StopSession();
+    plStartup::ShutdownCoreSystems();
+    return s_Failures == 0 ? 0 : 1;
+  }
+
   TestFactionRelations();
   TestCurves();
   TestFilters();

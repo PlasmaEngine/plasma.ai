@@ -20,6 +20,7 @@
 #include <AiPlugin/Utils/AiCVars.h>
 #include <Core/ResourceManager/ResourceManager.h>
 #include <Foundation/IO/MemoryStream.h>
+#include <Foundation/Profiling/Profiling.h>
 #include <Foundation/Threading/ThreadUtils.h>
 #include <GameEngine/Gameplay/BlackboardComponent.h>
 #include <Tests/AiTestCheck.h>
@@ -565,7 +566,7 @@ namespace
     Check(WasActivated("Plain"), "A1: an agent spawned after the deletion runs its behavior");
   }
 
-  void TestStimulusReachesAgent()
+  void TestStimulusReachesAgent(bool bProfile = false)
   {
     s_Record = TestRecord();
 
@@ -578,7 +579,7 @@ namespace
     const plAiArchetypeResourceHandle hArchetype = CreateArchetype("AiTest/A3/Archetype", {CreateBehavior("AiTest/A3/Chase", std::move(chase))});
 
     plAiTestWorld world("AiTest A3");
-    SpawnAgent(world, "Agent", hArchetype);
+    const auto hTracked = SpawnAgent(world, "Agent", hArchetype);
 
     plGameObjectHandle hSource;
     world.CreateObject("NoiseMaker", plVec3(5, 0, 0), &hSource);
@@ -602,6 +603,25 @@ namespace
     world.Step(5);
     Check(WasActivated("Chase"), "A3: a stimulus published after the brain's gather still reaches the agent");
     Check(s_Record.m_hLastTarget == hSource, "A3: the stimulus source becomes the target");
+    if (bProfile)
+    {
+      plProfilingSystem::StartNewFrame();
+      for (plUInt32 i = 0; i < 420; ++i)
+      {
+        {
+          PL_LOCK(world.GetWorld().GetWriteMarker());
+          plGameObject* pTracked = nullptr;
+          if (world.GetWorld().TryGetObject(hTracked, pTracked))
+          {
+            const float x = i % 60 < 30 ? -16.0f : 16.0f;
+            pTracked->SetGlobalPosition(plVec3(x, 8.0f, -4.0f));
+          }
+        }
+        world.Step(1);
+        plThreadUtils::Sleep(plTime::MakeFromMilliseconds(50));
+        plProfilingSystem::StartNewFrame();
+      }
+    }
   }
 
   //////////////////////////////////////////////////////////////////////////
@@ -1698,6 +1718,11 @@ namespace
     }
   }
 } // namespace
+
+void RunProfiledStimulus()
+{
+  TestStimulusReachesAgent(true);
+}
 
 void RunBrainWorldTests()
 {
