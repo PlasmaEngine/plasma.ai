@@ -252,6 +252,33 @@ namespace
     Check(world.GetStatus(vFirst).m_LastReason == plAiNavMeshRebuildReason::NavLink, "F10: the last rebuild reports the nav link as its reason");
   }
 
+  void TestSectorsKeepTheirAddress()
+  {
+    NavMeshWorld world;
+    const plVec2 vFirst(1, 1);
+    const plVec3 vPoint(1, 1, 0);
+
+    world.Request(vFirst);
+    world.StepUntilBuilt(vFirst, 1);
+
+    const plAiNavMesh::SectorID id = world.m_pNavMesh->CalculateSectorID(world.m_pNavMesh->CalculateSectorCoord(vFirst.x, vFirst.y));
+    const plAiNavMeshSector* pBefore = world.m_pNavMesh->GetSector(id);
+    const plUInt8 uiAreaBefore = world.GetAreaAt(vPoint);
+    Check(pBefore != nullptr && uiAreaBefore != 0xFF, "PLASM-622: the first sector is built");
+
+    // sectors on all sides of the first one, so their IDs sort before and after it
+    {
+      PL_LOCK(world.m_World.GetWorld().GetWriteMarker());
+      world.m_pNavMesh->RequestSector(plVec2(0, 0), plVec2(95.0f));
+    }
+
+    Check(world.m_pNavMesh->GetSector(id) == pBefore, "PLASM-622: a sector keeps its address when others are added, running builds and the Detour tile point into it");
+
+    world.StepUntilBuilt(plVec2(-90, -90), 1);
+    world.StepUntilBuilt(plVec2(90, 90), 1);
+    Check(world.GetAreaAt(vPoint) == uiAreaBefore, "PLASM-622: the first tile still answers queries afterwards");
+  }
+
   void TestCrowdGridGrows()
   {
     plAiTestWorld world("AiTest R8");
@@ -576,6 +603,7 @@ void RunNavigationTests()
   TestSectorStatus();
   TestSectorStats();
   TestInvalidateDuringBuild();
+  TestSectorsKeepTheirAddress();
   TestCrowdGridGrows();
   TestNavLinkIDs();
   TestUnknownNavmeshConfig();
