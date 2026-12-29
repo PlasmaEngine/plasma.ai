@@ -7,6 +7,7 @@
 #include <Foundation/Containers/Deque.h>
 #include <Foundation/Containers/DynamicArray.h>
 #include <Foundation/Containers/Map.h>
+#include <Foundation/Containers/NodeMap.h>
 #include <Foundation/Math/Vec2.h>
 #include <Foundation/Threading/AtomicInteger.h>
 #include <Foundation/Types/RefCounted.h>
@@ -47,6 +48,8 @@ struct plAiNavMeshInputGeo final
 ///
 /// The flags belong to the main thread. While a build runs, its task only writes m_NavmeshDataNew and
 /// the build results below; FinalizeSectorUpdates reads them on the main thread once the task reported.
+///
+/// A sector must stay where it is once it was requested: running builds and the Detour tile (m_NavmeshDataCur) point into it.
 struct plAiNavMeshSector final
 {
   plAiNavMeshSector();
@@ -223,7 +226,7 @@ private:
 
   dtNavMesh* m_pNavMesh = nullptr;
   bool m_bValid = false;
-  plMap<SectorID, plAiNavMeshSector> m_Sectors;
+  plNodeMap<SectorID, plAiNavMeshSector> m_Sectors; ///< a node map, so that sectors keep their address while others are added
   plDynamicArray<SectorID> m_RequestedSectors;
   plAtomicInteger32 m_uiNavMeshGeneration = 0;
 
